@@ -1812,6 +1812,7 @@ function renderizarListaCadastro(produtos, criterioOrdem) {
 // 8. PAGAMENTO (ÚNICO OU DIVIDIDO), TROCO E FINALIZAÇÃO
 async function abrirModalPagamento() {
   if (!usuarioLogado || !turnoAtivo || !carrinho.length) return;
+  if (vendasBloqueadasPorHorario()) return;
   if (document.getElementById("modal-pagamento").classList.contains("active")) return;
   if (!(await confirmarMaioridadeSeNecessario())) return;
 
@@ -2105,6 +2106,7 @@ function pagarRestanteEmDinheiro() {
 // F5: fecha a venda em dinheiro, valor exato, sem abrir a tela de pagamento
 async function venderDinheiroExato() {
   if (!usuarioLogado || !turnoAtivo || !carrinho.length) return;
+  if (vendasBloqueadasPorHorario()) return;
   if (document.getElementById("modal-pagamento").classList.contains("active")) return;
   if (!(await confirmarMaioridadeSeNecessario())) return;
   const total = calcularTotalVendaCarrinho();
@@ -2853,10 +2855,67 @@ async function estenderTurno() {
 }
 
 // Aviso no PDV quando o período do turno está acabando
+// Até 1 hora depois do fim do turno ainda dá para vender; depois, só estendendo ou encerrando
+const TOLERANCIA_VENDA = 60 * 60000;
+function horarioDoTurno(t) {
+  const fins = t ? finsDosPeriodos(t) : [];
+  const fim = fins[fins.length - 1];
+  if (!fim) return null;
+  const agora = Date.now();
+  return {
+    fim,
+    bloqueioEm: fim + TOLERANCIA_VENDA,
+    passou: agora >= fim,
+    bloqueado: agora >= fim + TOLERANCIA_VENDA,
+    // Esquecido aberto: nem estendendo cobriria a hora atual
+    esquecido: agora >= fim + 8 * 3600000
+  };
+}
+
+function vendasBloqueadasPorHorario() {
+  const h = horarioDoTurno(turnoAtivo);
+  if (!h?.bloqueado) return false;
+  tocarSom("erro");
+  avisar("Vendas bloqueadas: o horário do turno acabou. Estenda o turno ou encerre para continuar.", { tipo: "erro" });
+  atualizarAvisoFimTurno();
+  return true;
+}
+
+// Tela no lugar do PDV quando passou 1 hora do fim do turno
+function atualizarBloqueioHorario() {
+  const painel = document.getElementById("bloqueio-horario");
+  const area = document.getElementById("area-operacao-pdv");
+  if (!painel || !area) return false;
+  const h = turnoAtivo ? horarioDoTurno(turnoAtivo) : null;
+  const bloqueado = !!h?.bloqueado;
+  painel.classList.toggle("hidden", !bloqueado);
+  if (turnoAtivo) area.classList.toggle("hidden", bloqueado);
+  atualizarBarraAtalhos();
+  if (!bloqueado) return false;
+
+  const prox = h.esquecido ? null : proximoPeriodo(turnoAtivo);
+  document.getElementById("bloqueio-titulo").textContent = h.esquecido ? "Este turno ficou aberto" : "Horário do turno encerrado";
+  document.getElementById("bloqueio-texto").innerHTML = h.esquecido
+    ? `O turno <strong>${esc(turnoAtivo.tipoTurno)}</strong> terminou ${quandoTexto(h.fim)}. Encerre esse turno para fechar o caixa e depois abra o turno de agora.`
+    : `O turno <strong>${esc(turnoAtivo.tipoTurno)}</strong> terminou ${quandoTexto(h.fim)} e as vendas foram bloqueadas ${quandoTexto(h.bloqueioEm)}. Para continuar vendendo, estenda o turno; se acabou, encerre.`;
+  const btn = document.getElementById("btn-bloqueio-estender");
+  btn.classList.toggle("hidden", !prox);
+  if (prox) btn.innerHTML = `<i class="ri-add-circle-line"></i> Estender para a ${prox.nome.toLowerCase()}`;
+  const btnEnc = document.getElementById("btn-bloqueio-encerrar");
+  btnEnc.classList.toggle("btn-primary", !prox);
+  btnEnc.classList.toggle("btn-secondary", !!prox);
+  return true;
+}
+
 function atualizarAvisoFimTurno() {
   const aviso = document.getElementById("aviso-fim-turno");
   const tela = document.getElementById("tela-pdv");
   if (!aviso || !tela) return;
+  if (atualizarBloqueioHorario()) {
+    aviso.classList.add("hidden");
+    tela.classList.remove("com-aviso-fim");
+    return;
+  }
   let mostrar = false;
   const btn = document.getElementById("btn-aviso-estender");
   const btnEncerrar = document.getElementById("btn-aviso-encerrar");
@@ -2884,17 +2943,14 @@ function atualizarAvisoFimTurno() {
     const chave = `${turnoAtivo.id}:${fins.length}`;
     if (fim && Date.now() >= fim - 15 * 60000 && aviso.dataset.dispensado !== chave) {
       mostrar = true;
-      const agora = Date.now();
-      const passou = agora >= fim;
-      // Esquecido aberto: nem estendendo cobriria a hora atual
-      const esquecido = agora >= fim + 8 * 3600000;
+      const { passou, esquecido, bloqueioEm } = horarioDoTurno(turnoAtivo);
       const prox = esquecido ? null : proximoPeriodo(turnoAtivo);
       const quando = quandoTexto(fim);
       aviso.dataset.chave = chave;
       document.getElementById("aviso-fim-texto").innerHTML = esquecido
         ? `<strong>Este turno ficou aberto: terminou ${quando}.</strong> Encerre para fechar o caixa e depois abra o turno de agora.`
         : passou
-          ? `<strong>O seu turno terminou ${quando}.</strong> Vai continuar no caixa? Estenda o turno ou encerre para o próximo operador.`
+          ? `<strong>O seu turno terminou ${quando}.</strong> As vendas serão bloqueadas ${quandoTexto(bloqueioEm)}: estenda o turno ou encerre.`
           : `<strong>O seu turno termina ${quando}.</strong> Vai ficar mais um período? Estenda sem fechar o caixa.`;
       btnEncerrar.classList.toggle("btn-primary", esquecido);
       btnEncerrar.classList.toggle("btn-secondary", !esquecido);
@@ -3358,7 +3414,8 @@ function bloquearPorInatividade() {
 }
 
 function atualizarBarraAtalhos() {
-  const visivel = Boolean(usuarioLogado && turnoAtivo && document.getElementById("tela-pdv")?.classList.contains("active"));
+  const bloqueado = !document.getElementById("bloqueio-horario")?.classList.contains("hidden");
+  const visivel = Boolean(usuarioLogado && turnoAtivo && !bloqueado && document.getElementById("tela-pdv")?.classList.contains("active"));
   document.getElementById("barra-atalhos")?.classList.toggle("hidden", !visivel);
   document.getElementById("barra-venda-mobile")?.classList.toggle("hidden", !visivel);
   document.body.classList.toggle("com-atalhos", visivel);
