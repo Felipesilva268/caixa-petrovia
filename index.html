@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f5f8">
+  <meta name="theme-color" content="#fdf9ee">
   <title>Caixa Petrovia — PDV</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f56d6'/%3E%3Cpath d='M18 15h17a3 3 0 0 1 3 3v31H15V18a3 3 0 0 1 3-3zm2 5v9h13v-9z' fill='white'/%3E%3Cpath d='M38 25l7 5v13a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%23c41f17'/%3E%3Cpath d='M18 15h17a3 3 0 0 1 3 3v31H15V18a3 3 0 0 1 3-3zm2 5v9h13v-9z' fill='white'/%3E%3Cpath d='M38 25l7 5v13a3 3 0 0 0 6 0V23l-5-5' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
     // Aplica o tema salvo antes de desenhar a página (evita piscar o tema errado)
     try {
       if (localStorage.getItem("pdv-tema") === "escuro") {
         document.documentElement.dataset.tema = "escuro";
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0e1116");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1b1916");
       }
     } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Roboto+Condensed:wght@400..800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261219-1">
+  <link rel="stylesheet" href="style.css?v=20261219-2">
+  <link rel="stylesheet" href="tema.css?v=20261219-2">
 </head>
 <body>
   <!-- MODAL 1: BLOQUEIO DE CAIXA -->
@@ -690,6 +691,6 @@
   <div id="area-impressao" class="print-only"></div>
 
   <!-- MOTOR COM FIREBASE INTEGRADO -->
-  <script type="module" src="app.js?v=20261219-1"></script>
+  <script type="module" src="app.js?v=20261219-2"></script>
 </body>
 </html>
