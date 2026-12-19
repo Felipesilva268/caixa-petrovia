@@ -2637,6 +2637,95 @@ input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 .periodo-item strong { font-size: 1.1rem; }
 .periodo-item small { color: var(--text-faint); }
 
+/* Parcial do turno na tela */
+.modal-parcial-card {
+  max-width: 640px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.4rem 1.4rem 1.2rem;
+  overflow: hidden;
+}
+.parcial-topo .modal-subtitle { margin: 0.25rem 0 0; }
+.parcial-numeros { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 0.5rem; }
+.parcial-numero {
+  display: flex; flex-direction: column; gap: 0.1rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.parcial-numero span { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.parcial-numero strong { font-size: 1.25rem; }
+.parcial-numero small { color: var(--text-faint); font-size: 0.8rem; }
+.parcial-total strong { font-size: 1.6rem; color: var(--price); }
+.parcial-periodos { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.88rem; color: var(--text-muted); }
+.parcial-periodos b { color: var(--text); }
+.parcial-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.parcial-abas button {
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+.parcial-abas button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.parcial-lista {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.parcial-linha {
+  display: grid;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.5rem 0.15rem;
+  border-bottom: 1px solid var(--border);
+}
+.parcial-linha:last-child { border-bottom: 0; }
+.parcial-venda { grid-template-columns: 3.2rem minmax(0, 1fr) auto; }
+.parcial-produto, .parcial-cab-produtos { grid-template-columns: minmax(0, 1fr) 3.5rem 6.5rem; }
+.parcial-produto .parcial-qtd, .parcial-cab-produtos span:nth-child(2) { text-align: right; }
+.parcial-produto strong, .parcial-venda strong, .parcial-cab-produtos span:last-child { text-align: right; }
+.parcial-linha strong { color: var(--price); font-weight: 700; }
+.parcial-hora { color: var(--text-muted); }
+.parcial-itens { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.92rem; min-width: 0; }
+.parcial-nome { font-weight: 500; min-width: 0; }
+.parcial-cancelada .parcial-itens > span, .parcial-cancelada strong { text-decoration: line-through; color: var(--text-faint); }
+.parcial-motivo { color: var(--danger); font-weight: 600; }
+.parcial-cab {
+  display: grid; gap: 0.75rem;
+  position: sticky; top: 0;
+  padding: 0.4rem 0.15rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted);
+}
+.parcial-rodape {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 0.6rem 0.15rem 0.3rem;
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600; color: var(--text-muted);
+}
+.parcial-rodape strong { color: var(--text); }
+.modal-parcial-card .linha-botoes { margin-top: 0; flex-wrap: wrap; }
+.modal-parcial-card .linha-botoes .btn { flex: 1 1 150px; min-width: 0; }
+.parcial-lista .vazio-texto { padding: 0.9rem 0.15rem; }
+@media (max-width: 520px) {
+  .modal-parcial-card { padding: 1.1rem 1rem 1rem; }
+  .parcial-numeros { grid-template-columns: 1fr 1fr; }
+  .parcial-total { grid-column: 1 / -1; }
+  .parcial-lista { max-height: 42dvh; }
+  .parcial-produto, .parcial-cab-produtos { grid-template-columns: minmax(0, 1fr) 2.8rem 5.6rem; gap: 0.5rem; }
+}
+
 /* Período errado: botão sugerido e correção */
 .turno-actions .periodo-sugerido { position: relative; }
 .turno-actions .periodo-sugerido::after {
