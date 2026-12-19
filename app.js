@@ -846,6 +846,7 @@ function iniciarSincronizacaoFirebase() {
     if (usuarioLogado?.isAdmin) carregarOperadores();
     if (usuarioLogado) {
       verificarTurnoAbertoDoUsuario();
+      renderizarParcialTurno();
       carregarHistoricoTurnos();
       carregarAbaVendas();
     }
@@ -857,6 +858,7 @@ function iniciarSincronizacaoFirebase() {
     if (usuarioLogado) {
       renderizarFaixaMaisVendidos();
       renderizarInfoTurno();
+      renderizarParcialTurno();
       carregarHistoricoTurnos();
       carregarAbaVendas();
       if (document.getElementById("tela-dashboard")?.classList.contains("active")) {
@@ -931,6 +933,19 @@ window.addEventListener("keydown", (e) => {
   const modalPagamento = document.getElementById("modal-pagamento");
 
   if (modalBloqueio.classList.contains("active")) return;
+
+  if (modalParcialAberto()) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      fecharParcialTurno();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (document.activeElement?.closest(".parcial-abas")) {
+        e.preventDefault();
+        mudarAbaParcial(parcialModo === "vendas" ? "produtos" : "vendas");
+      }
+    }
+    return;
+  }
 
   if (modalCancelar.classList.contains("active")) {
     if (e.key === "Escape") {
@@ -1265,6 +1280,7 @@ function bloquearCaixa() {
   cancelarEdicaoProduto();
   fecharModalPagamento();
   fecharModalCancelamento();
+  fecharParcialTurno();
   usuarioLogado = null;
   turnoAtivo = null;
   indiceFocoPDV = -1;
@@ -3152,12 +3168,15 @@ function renderizarInfoTurno() {
         </button>
       </div>` : ""}
       <div class="grupo-acoes">
-        <span class="rotulo-grupo">Imprimir parcial</span>
-        <button class="btn btn-secondary" onclick="imprimirRelatorioTurno80mm('${esc(turnoAtivo.id)}', 'vendas')">
-          <i class="ri-printer-line"></i> Por vendas
+        <span class="rotulo-grupo">Parcial do turno</span>
+        <button class="btn btn-primary" onclick="abrirParcialTurno('${esc(turnoAtivo.id)}')">
+          <i class="ri-eye-line"></i> Ver na tela
         </button>
-        <button class="btn btn-secondary" onclick="imprimirRelatorioTurno80mm('${esc(turnoAtivo.id)}', 'produtos')">
-          <i class="ri-list-check-2"></i> Por produtos
+        <button class="btn btn-secondary" onclick="imprimirRelatorioTurno80mm('${esc(turnoAtivo.id)}', 'vendas')" title="Imprimir parcial por vendas">
+          <i class="ri-printer-line"></i> Imprimir por vendas
+        </button>
+        <button class="btn btn-secondary" onclick="imprimirRelatorioTurno80mm('${esc(turnoAtivo.id)}', 'produtos')" title="Imprimir parcial por produtos">
+          <i class="ri-printer-line"></i> Imprimir por produtos
         </button>
       </div>
       <div class="grupo-acoes">
@@ -3210,6 +3229,115 @@ function blocoPeriodosHTML(t, vendas) {
 function encerrarTurnoSelecionado() {
   const modo = document.getElementById("modo-encerrar")?.value || "";
   fecharTurnoAtual(modo || null);
+}
+
+// Parcial do turno na tela, sem imprimir: por vendas ou por produtos, atualizando sozinho
+let parcialTurnoId = null;
+let parcialModo = "vendas";
+
+function modalParcialAberto() {
+  return Boolean(document.getElementById("modal-parcial")?.classList.contains("active"));
+}
+
+async function abrirParcialTurno(turnoId, modo = null) {
+  const t = cacheTurnos.find(item => mesmoId(item.id, turnoId)) || (turnoAtivo && mesmoId(turnoAtivo.id, turnoId) ? turnoAtivo : null);
+  if (!t) return;
+  parcialTurnoId = String(t.id);
+  if (modo) parcialModo = modo;
+  document.getElementById("modal-parcial").classList.add("active");
+  renderizarParcialTurno();
+  setTimeout(() => document.getElementById(`parcial-aba-${parcialModo}`)?.focus(), 30);
+  // Turno antigo (fora da janela em tempo real): busca as vendas e redesenha
+  const carregou = await garantirVendasDosTurnos([t]);
+  if (carregou && modalParcialAberto()) renderizarParcialTurno();
+}
+
+function fecharParcialTurno() {
+  document.getElementById("modal-parcial")?.classList.remove("active");
+  parcialTurnoId = null;
+}
+
+function mudarAbaParcial(modo) {
+  parcialModo = modo === "produtos" ? "produtos" : "vendas";
+  renderizarParcialTurno();
+  document.getElementById(`parcial-aba-${parcialModo}`)?.focus();
+}
+
+function imprimirParcialDaTela() {
+  const id = parcialTurnoId;
+  const modo = parcialModo;
+  fecharParcialTurno();
+  if (id) imprimirRelatorioTurno80mm(id, modo);
+}
+
+function renderizarParcialTurno() {
+  if (!modalParcialAberto() || !parcialTurnoId) return;
+  const t = cacheTurnos.find(item => mesmoId(item.id, parcialTurnoId)) || (turnoAtivo && mesmoId(turnoAtivo.id, parcialTurnoId) ? turnoAtivo : null);
+  if (!t) { fecharParcialTurno(); return; }
+
+  const aberto = t.status === "ABERTO";
+  const doTurno = todasVendas().filter(v => mesmoId(v.turnoId, t.id));
+  const concluidas = doTurno.filter(v => v.status === "CONCLUIDA");
+  const canceladas = doTurno.filter(v => v.status === "CANCELADA" && v.constarNoFechamento !== false);
+  const total = r2(concluidas.reduce((acc, v) => acc + (Number(v.valorFinal) || 0), 0));
+  const totalCancelado = r2(canceladas.reduce((acc, v) => acc + (Number(v.valorFinal) || 0), 0));
+  const nome = obterNomePerfil(t.usuarioId, t.operadorNome);
+
+  document.getElementById("parcial-titulo").textContent = aberto ? "Parcial do turno" : "Resumo do turno";
+  document.getElementById("parcial-subtitulo").innerHTML =
+    `<strong>${esc(t.tipoTurno)}</strong> · ${esc(nome)} · ${formatarDataCurta(t.dataHoraAbertura)} → ${t.dataHoraFechamento ? formatarDataCurta(t.dataHoraFechamento) : `agora (${duracaoTexto(Date.now() - t.dataHoraAbertura)})`}`;
+
+  const periodos = totaisPorPeriodo(t, doTurno);
+  document.getElementById("parcial-resumo").innerHTML = `
+    <div class="parcial-numeros">
+      <div class="parcial-numero parcial-total"><span>Total${aberto ? " até agora" : " do turno"}</span><strong class="mono">${fmt(total)}</strong></div>
+      <div class="parcial-numero"><span>Vendas</span><strong class="mono">${concluidas.length}</strong></div>
+      <div class="parcial-numero"><span>Canceladas</span><strong class="mono">${canceladas.length}</strong>${canceladas.length ? `<small class="mono">${fmt(totalCancelado)}</small>` : ""}</div>
+    </div>
+    ${periodos.length ? `<div class="parcial-periodos">${periodos.map(p => `<span>${esc(p.nome)} <b class="mono">${fmt(p.total)}</b> <small>${p.qtd} ${p.qtd === 1 ? "venda" : "vendas"}</small></span>`).join("")}</div>` : ""}`;
+
+  ["vendas", "produtos"].forEach(m => {
+    const aba = document.getElementById(`parcial-aba-${m}`);
+    aba.classList.toggle("active", parcialModo === m);
+    aba.setAttribute("aria-selected", parcialModo === m ? "true" : "false");
+    aba.tabIndex = parcialModo === m ? 0 : -1;
+  });
+
+  const lista = document.getElementById("parcial-lista");
+  if (parcialModo === "produtos") {
+    const mapa = {};
+    let unidades = 0;
+    concluidas.forEach(v => (v.itens || []).forEach(i => {
+      const chave = i.nomeSnapshot || "Produto";
+      const qtd = Number(i.quantidade) || 0;
+      if (!mapa[chave]) mapa[chave] = { nome: chave, qtd: 0, total: 0 };
+      mapa[chave].qtd += qtd;
+      mapa[chave].total = r2(mapa[chave].total + (Number(i.subtotal) || 0));
+      unidades += qtd;
+    }));
+    const produtos = Object.values(mapa).sort((a, b) => b.qtd - a.qtd || b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR"));
+    lista.innerHTML = produtos.length ? `
+      <div class="parcial-cab parcial-cab-produtos"><span>Produto</span><span>Qtd</span><span>Total</span></div>
+      ${produtos.map(p => `
+        <div class="parcial-linha parcial-produto">
+          <span class="parcial-nome">${esc(p.nome)}</span>
+          <span class="mono parcial-qtd">${p.qtd}×</span>
+          <strong class="mono">${fmt(p.total)}</strong>
+        </div>`).join("")}
+      <div class="parcial-rodape"><span>${produtos.length} ${produtos.length === 1 ? "produto" : "produtos"} · ${unidades} ${unidades === 1 ? "unidade" : "unidades"}</span><strong class="mono">${fmt(total)}</strong></div>`
+      : `<p class="vazio-texto">Nenhum produto vendido ${aberto ? "ainda neste turno" : "neste turno"}.</p>`;
+  } else {
+    const vendas = [...concluidas, ...canceladas].sort((a, b) => b.dataHora - a.dataHora);
+    lista.innerHTML = vendas.length ? vendas.map(v => {
+      const cancelada = v.status === "CANCELADA";
+      return `
+        <div class="parcial-linha parcial-venda ${cancelada ? "parcial-cancelada" : ""}">
+          <span class="mono parcial-hora">${formatarHora(v.dataHora)}</span>
+          <span class="parcial-itens">${(v.itens || []).map(i => `<span>${Number(i.quantidade) || 0}× ${esc(i.nomeSnapshot)}</span>`).join("")}${cancelada ? `<small class="parcial-motivo">Cancelada${v.motivoCancelamento ? `: ${esc(v.motivoCancelamento)}` : ""}</small>` : ""}</span>
+          <strong class="mono">${fmt(v.valorFinal)}</strong>
+        </div>`;
+    }).join("") : `<p class="vazio-texto">Nenhuma venda ${aberto ? "ainda neste turno" : "neste turno"}.</p>`;
+  }
 }
 
 // 12. CARRINHO
@@ -3637,6 +3765,9 @@ function carregarHistoricoTurnos() {
         </summary>
         <div class="turno-card-corpo">
           <div class="turno-card-acoes">
+            <button class="btn btn-secondary btn-sm" onclick="abrirParcialTurno('${esc(t.id)}')">
+              <i class="ri-eye-line"></i> Ver na tela
+            </button>
             <span class="rotulo-grupo">Imprimir extrato</span>
             <button class="btn btn-secondary btn-sm" onclick="imprimirRelatorioTurno80mm('${esc(t.id)}', 'vendas')">
               <i class="ri-printer-line"></i> Por vendas
@@ -3882,6 +4013,10 @@ async function imprimirRelatorioTurno80mm(turnoId, modo = "vendas", turnoOverrid
 
 // Expõe todas as funções para os eventos inline do HTML
 Object.assign(window, {
+  abrirParcialTurno,
+  fecharParcialTurno,
+  mudarAbaParcial,
+  imprimirParcialDaTela,
   estenderTurno,
   corrigirPeriodoTurno,
   alternarCorrecaoPeriodo,
