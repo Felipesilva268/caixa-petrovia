@@ -1,0 +1,254 @@
+/* =========================================================
+   TEMA "DANFE BICOLOR"
+   A tela imita a nota fiscal impressa (campos com rótulo pequeno,
+   linhas de formulário, código de barras na venda) com a tinta
+   preta e vermelha das registradoras antigas: o vermelho fica só
+   no que importa (total, Pagar, troco, o que falta pagar).
+
+   Carrega depois do style.css e só vale na tela: a impressão do
+   cupom (80 mm) continua usando o style.css puro.
+   ========================================================= */
+
+@media screen {
+
+:root {
+  color-scheme: light;
+
+  /* Papel creme e tinta preta */
+  --bg: #ebe4d3;
+  --surface: #fdf9ee;
+  --surface-2: #f8f2e3;
+  --surface-3: #efe7d3;
+  --surface-inset: #f6f0e0;
+  --border: rgba(28, 26, 23, 0.28);
+  --border-strong: #1c1a17;
+  --linha: #1c1a17;
+
+  --text: #1c1a17;
+  --text-muted: #4f4a41;
+  --text-faint: #5f594e;
+
+  /* Destaques: tinta preta no geral, vermelho no que importa */
+  --accent: #1c1a17;
+  --accent-hover: #000000;
+  --accent-ink: #fdf9ee;
+  --accent-soft: rgba(28, 26, 23, 0.07);
+  --accent-rgb: 28, 26, 23;
+  --vermelho: #c41f17;
+  --vermelho-fundo: #c41f17;
+  --vermelho-hover: #a3170f;
+  --success: #2c6e2f;
+  --success-ink: #ffffff;
+  --success-rgb: 44, 110, 47;
+  --warning: #9a5600;
+  --warning-rgb: 154, 86, 0;
+  --danger: #c41f17;
+  --danger-solid: #c41f17;
+  --danger-rgb: 196, 31, 23;
+  --info: #1f5fbf;
+  --price: #1c1a17;
+
+  --cat-cerveja: #9a5600;
+  --cat-refri: #c4311d;
+  --cat-energ: #4b7316;
+  --cat-agua: #1f5fbf;
+  --cat-auto: #b8460f;
+  --cat-cigarro: #5b6474;
+
+  --topbar-bg: #fdf9ee;
+  --overlay: rgba(28, 26, 23, 0.45);
+  --shadow: none;
+  --shadow-pop: 0 18px 50px rgba(28, 26, 23, 0.25);
+  --sombra-papel: 0 10px 30px rgba(28, 26, 23, 0.18);
+  --scroll-thumb: #cfc4ab;
+  --scroll-thumb-hover: #b3a684;
+
+  /* Formulário: cantos retos, letra condensada e números de impressora */
+  --radius: 0px;
+  --radius-md: 0px;
+  --radius-sm: 0px;
+  --font: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --impressora: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --rotulo: 700 0.66rem/1.1 var(--font);
+  --barras: repeating-linear-gradient(90deg,
+    var(--linha) 0 2px, transparent 2px 3px, var(--linha) 3px 4px, transparent 4px 7px,
+    var(--linha) 7px 10px, transparent 10px 11px, var(--linha) 11px 12px, transparent 12px 15px,
+    var(--linha) 15px 16px, transparent 16px 18px, var(--linha) 18px 21px, transparent 21px 23px);
+}
+
+/* Escuro (botão da lua): o mesmo formulário em papel escuro e tinta creme */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --bg: #0f0e0c;
+  --surface: #1b1916;
+  --surface-2: #221f1b;
+  --surface-3: #2a2621;
+  --surface-inset: #171512;
+  --border: rgba(241, 234, 219, 0.22);
+  --border-strong: rgba(241, 234, 219, 0.7);
+  --linha: rgba(241, 234, 219, 0.62);
+
+  --text: #f1eadb;
+  --text-muted: #c2b9a7;
+  --text-faint: #a89f8d;
+
+  --accent: #f1eadb;
+  --accent-hover: #ffffff;
+  --accent-ink: #1b1916;
+  --accent-soft: rgba(241, 234, 219, 0.08);
+  --accent-rgb: 241, 234, 219;
+  --vermelho: #ff7d69;
+  --vermelho-fundo: #c41f17;
+  --vermelho-hover: #d8352b;
+  --success: #7fd893;
+  --success-ink: #0e2414;
+  --success-rgb: 127, 216, 147;
+  --warning: #f2b45c;
+  --warning-rgb: 242, 180, 92;
+  --danger: #ff7d69;
+  --danger-solid: #c41f17;
+  --danger-rgb: 255, 125, 105;
+  --info: #84b4ff;
+  --price: #f1eadb;
+
+  --cat-cerveja: #f2b45c;
+  --cat-refri: #ff8a78;
+  --cat-energ: #a8d96c;
+  --cat-agua: #84b4ff;
+  --cat-auto: #ff9f5c;
+  --cat-cigarro: #b3bac6;
+
+  --topbar-bg: #1b1916;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --sombra-papel: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --scroll-thumb: #3a352e;
+  --scroll-thumb-hover: #4a443b;
+}
+
+body { background: var(--bg); }
+
+/* ---------- Topo ---------- */
+.top-bar { background: var(--surface); border-bottom: 1px solid var(--linha); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.logo-icon { background: var(--text); color: var(--surface); border-radius: 0; }
+.brand h1 { font-size: 1.25rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.badge { border-radius: 0; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.badge-open { background: transparent; border: 1px solid var(--text); color: var(--text); padding: 0.1rem 0.45rem; }
+.badge-closed { background: transparent; border: 1px solid var(--vermelho); color: var(--vermelho); }
+.tab-btn { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 0; }
+.tab-btn.active { background: var(--text); color: var(--surface); box-shadow: none; }
+.tab-btn.active i { color: var(--surface); }
+.status-nuvem, .icon-btn, .btn-lock { border-radius: 0; background: transparent; border-color: var(--border-strong); }
+.status-nuvem { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+
+/* ---------- Campos e botões ---------- */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 0; border-color: var(--border-strong); background: var(--surface); }
+.btn { border-radius: 0; font-size: 0.98rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.btn-primary, .btn-danger-solid { background: var(--vermelho-fundo); border-color: var(--vermelho-fundo); color: #ffffff; }
+.btn-primary:hover, .btn-danger-solid:hover { background: var(--vermelho-hover); border-color: var(--vermelho-hover); filter: none; }
+.btn-success { background: var(--text); border-color: var(--text); color: var(--surface); }
+.btn-success:hover { background: var(--accent-hover); border-color: var(--accent-hover); filter: none; }
+.btn-secondary, .btn-outline-danger { background: transparent; border-color: var(--linha); color: var(--text); }
+.btn:focus-visible, .icon-btn:focus-visible, .qty-btn:focus-visible, .pill-btn:focus-visible, .tab-btn:focus-visible, .btn-estrela:focus-visible { box-shadow: 0 0 0 3px var(--vermelho); }
+kbd { border-radius: 0; font-family: var(--impressora); background: transparent; }
+
+/* ---------- Catálogo: seções como faixas de formulário ---------- */
+.catalogo-panel { border: 1px solid var(--linha); box-shadow: none; }
+.busca-wrap input, .catalogo-topo select { border-color: var(--linha); font-size: 1rem; }
+.pill-btn { border-radius: 0; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: transparent; border-color: var(--linha); }
+.pill-btn .ponto-cat { border-radius: 0; }
+.pill-btn.active { background: var(--text); color: var(--surface); border-color: var(--text); box-shadow: none; }
+.pill-btn.active .ponto-cat { background: var(--surface); }
+
+.mais-vendidos-box { background: var(--surface); border: 1px solid var(--linha); }
+.mais-vendidos-header, .catalogo-secao-header { background: var(--surface-3); border-bottom: 1px solid var(--linha); padding: 0.4rem 0.75rem; }
+.mais-vendidos-header h3, .catalogo-secao-header h3 { font-size: 0.95rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.mais-vendidos-header h3 i { color: var(--vermelho); }
+.mais-vendidos-header .badge-user, .catalogo-secao-header .badge-user { background: transparent; border: 0; }
+.catalogo-secao-header h3 .ponto-cat, .kpi-card span::before { border-radius: 0; }
+.catalogo-secao { background: transparent; border: 1px solid var(--linha); border-radius: 0; margin-bottom: 0.2rem; }
+.catalogo-secao-body { padding: 0.75rem; }
+.subcategoria-titulo { font: var(--rotulo); letter-spacing: 0.08em; color: var(--text); }
+.subcategoria-titulo::after { background: none; height: 0; border-top: 1px solid var(--linha); }
+
+/* Cada produto é um campo: categoria em cima, descrição e valor unitário.
+   As bordas dos campos se sobrepõem (margem de -1px) para virar uma linha só,
+   mesmo quando a última fileira fica incompleta. */
+.produtos-grid:not(#grade-produtos-pdv) { gap: 0; padding: 0 1px 1px 0; }
+.produto-card { background: var(--surface); border: 1px solid var(--linha); margin: 0 -1px -1px 0; border-radius: 0; box-shadow: none; padding: 0.45rem 0.6rem 0.5rem; min-height: 112px; }
+.produto-card:hover { background: var(--surface-2); transform: none; }
+.produto-card.foco-teclado { background: var(--surface-3); box-shadow: inset 0 0 0 3px var(--vermelho); transform: none; }
+/* Rótulo da categoria: miúdo como na nota, mas legível, com um quadradinho na cor da categoria */
+.prod-cat-tag { font: var(--rotulo); font-size: 0.78rem; letter-spacing: 0.05em; color: var(--text-muted); }
+.produto-card .prod-cat-tag::before { width: 8px; height: 8px; border-radius: 0; }
+.produto-card strong { font-size: 1.125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.produto-card .preco-tag { display: block; margin: 0.15rem -0.6rem 0; padding: 0.3rem 0.6rem 0; border-top: 1px solid var(--border); font-family: var(--impressora); font-size: 1.25rem; font-weight: 700; color: var(--text); text-align: right; }
+.produto-card .preco-tag::before { content: "VALOR UNIT."; float: left; margin-top: 0.42rem; font: var(--rotulo); letter-spacing: 0.06em; color: var(--text-muted); }
+
+/* ---------- Venda atual: código de barras no topo e total em campo vermelho ---------- */
+.carrinho-panel { background: var(--surface); border: 1px solid var(--linha); border-radius: 0; box-shadow: none; }
+.panel-header-cart { flex-direction: column; justify-content: center; gap: 0.15rem; text-align: center; border-bottom: 1px solid var(--linha); padding-top: 0.9rem; }
+.panel-header-cart::after { content: ""; display: block; width: 100%; height: 30px; margin-top: 0.45rem; background: var(--barras); }
+.panel-header-cart h2 { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; }
+.panel-header-cart h2 i { display: none; }
+#contagem-itens { background: transparent; border: 0; color: var(--text-muted); font-weight: 500; }
+.carrinho-itens { gap: 0; padding: 0.2rem 1rem; }
+.linha-carrinho { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 0.7rem 0; }
+.linha-carrinho-nome { font-size: 1.02rem; font-weight: 700; text-transform: uppercase; }
+.linha-carrinho-unit { font-family: var(--impressora); font-size: 0.85rem; }
+.linha-carrinho-subtotal { font-family: var(--impressora); font-size: 1.05rem; font-weight: 700; }
+.qty-btn { border-radius: 0; border-color: var(--linha); background: var(--surface); }
+.qty-num { font-family: var(--impressora); }
+.resumo-venda { background: var(--surface); border-top: 1px solid var(--linha); }
+.total-destaque-box { background: transparent; border: 2px solid var(--vermelho); padding: 0.35rem 0.65rem 0.45rem; }
+.linha-resumo.total { flex-direction: column; align-items: stretch; gap: 0.1rem; color: var(--vermelho); }
+.linha-resumo.total span { font: var(--rotulo); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vermelho); }
+.linha-resumo.total strong { align-self: flex-end; font-family: var(--impressora); font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; color: var(--vermelho); }
+.barra-atalhos { background: var(--surface); border-top: 1px solid var(--linha); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.barra-atalhos span { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ---------- Bloqueio ---------- */
+#modal-bloqueio { background: var(--bg); }
+.bloqueio-relogio strong { font-family: var(--impressora); font-size: 6.4rem; font-weight: 700; letter-spacing: -0.05em; }
+.bloqueio-relogio span { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--vermelho); }
+.input-pin { font-family: var(--impressora); border: 1px solid var(--linha); border-radius: 0; }
+.marca-rodape, .bloqueio-rodape .status-nuvem { font-weight: 700; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; }
+
+/* ---------- Janelas ---------- */
+.modal-card { border: 1px solid var(--linha); border-radius: 0; box-shadow: var(--sombra-papel); }
+.modal-card h2 { font-size: 1.25rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+.modal-card .logo-icon { border-radius: 0; box-shadow: none; background: var(--vermelho-fundo); color: #ffffff; }
+.modal-subtitle { font-size: 0.92rem; }
+
+/* Pagamento: resumo em campo, falta pagar e troco em vermelho */
+.pagamento-resumo-box { background: transparent; border: 1px solid var(--linha); border-radius: 0; padding: 0.4rem 0.65rem; }
+.linha-resumo-pag, .linha-resumo-pag strong { font-family: var(--impressora); }
+.linha-resumo-pag.total-restante { border-top: 1px solid var(--vermelho); }
+.linha-resumo-pag.total-restante strong { font-size: 1.6rem; }
+.texto-restante { color: var(--vermelho) !important; }
+.nota-btn { border-radius: 0; background: var(--surface); border-color: var(--linha); }
+.nota-btn b { font-family: var(--impressora); }
+.nota-btn small { font: var(--rotulo); }
+.previa-troco { border-radius: 0; background: transparent; border: 1px solid var(--vermelho); }
+.previa-troco span { font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--vermelho); }
+.previa-troco strong, .previa-troco.troco strong { font-family: var(--impressora); font-size: 1.9rem; color: var(--vermelho); }
+
+/* Venda concluída: troco em vermelho e resumo em campo */
+.troco-pos-venda { background: transparent; border: 2px solid var(--vermelho); }
+.troco-pos-venda span { font: var(--rotulo); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--vermelho); }
+.troco-pos-venda strong { font-family: var(--impressora); font-weight: 700; letter-spacing: -0.03em; color: var(--vermelho); }
+.resumo-modal-box { background: transparent; border: 1px solid var(--linha); }
+.resumo-total strong { font-family: var(--impressora); font-weight: 700; }
+.alert-icon { border-radius: 0; }
+
+/* ---------- Telas de gestão ---------- */
+.btn-sm { font-size: 0.88rem; letter-spacing: 0.03em; }
+.chip-pag, .forma-barra, .avatar, .turno-actions .periodo-sugerido::after { border-radius: 0; }
+
+@media (max-width: 720px) {
+  /* Os rótulos em maiúsculas ocupam mais espaço: os botões descem de linha se precisar */
+  .venda-acoes { flex-wrap: wrap; }
+}
+
+}

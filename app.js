@@ -288,7 +288,7 @@ function temaAtual() {
 function aplicarTema(tema) {
   if (tema === "escuro") document.documentElement.dataset.tema = "escuro";
   else delete document.documentElement.dataset.tema;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "escuro" ? "#0e1116" : "#f4f5f8");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "escuro" ? "#1b1916" : "#fdf9ee");
   const btn = document.getElementById("btn-tema");
   if (btn) {
     const rotulo = tema === "escuro" ? "Usar tema claro" : "Usar tema escuro";
@@ -2617,7 +2617,8 @@ function renderizarDashboard() {
   const comAlfa = (variavelRGB, alfa) => `rgba(${corTema(variavelRGB)}, ${alfa})`;
   Chart.defaults.color = corTema("--text-muted");
   Chart.defaults.borderColor = corTema("--border");
-  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  Chart.defaults.font.family = corTema("--font") || "system-ui, sans-serif";
+  const raio = parseFloat(corTema("--radius-sm")) || 0;
   Chart.defaults.font.size = 12;
   const dicas = {
     backgroundColor: corTema("--surface"),
@@ -2626,7 +2627,7 @@ function renderizarDashboard() {
     borderColor: corTema("--border-strong"),
     borderWidth: 1,
     padding: 10,
-    cornerRadius: 8,
+    cornerRadius: raio,
     displayColors: false
   };
 
@@ -2643,7 +2644,7 @@ function renderizarDashboard() {
           data: vendasPorHora,
           backgroundColor: vendasPorHora.map((_, h) => h === indicePico ? corTema("--accent") : comAlfa("--accent-rgb", 0.35)),
           hoverBackgroundColor: corTema("--accent"),
-          borderRadius: 6,
+          borderRadius: raio,
           maxBarThickness: 30
         }]
       },
@@ -2675,7 +2676,7 @@ function renderizarDashboard() {
           data: top10.length ? top10.map(item => item[1]) : [0],
           backgroundColor: corTema("--success"),
           hoverBackgroundColor: corTema("--success"),
-          borderRadius: 6,
+          borderRadius: raio,
           maxBarThickness: 26
         }]
       },
